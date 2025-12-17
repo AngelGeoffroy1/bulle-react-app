@@ -14,6 +14,7 @@ interface BubbleState {
 
   // Recent photos
   recentPhotos: Photo[];
+  sharedRecentPhotos: Photo[];
 
   // Current bubble detail
   currentBubble: Bubble | null;
@@ -27,6 +28,7 @@ interface BubbleState {
   fetchMyBubbles: () => Promise<void>;
   fetchSharedBubbles: () => Promise<void>;
   fetchRecentPhotos: () => Promise<void>;
+  fetchSharedRecentPhotos: () => Promise<void>;
   fetchBubbleDetail: (bubbleId: string) => Promise<void>;
   loadMorePhotos: () => Promise<void>;
   refreshBubbleDetail: () => Promise<void>;
@@ -44,6 +46,7 @@ export const useBubbleStore = create<BubbleState>((set, get) => ({
   sharedBubbles: [],
   isLoadingSharedBubbles: false,
   recentPhotos: [],
+  sharedRecentPhotos: [],
   currentBubble: null,
   currentBubblePhotos: [],
   isLoadingBubbleDetail: false,
@@ -89,6 +92,23 @@ export const useBubbleStore = create<BubbleState>((set, get) => ({
       set({ recentPhotos: photos });
     } catch (error) {
       console.error('Error fetching recent photos:', error);
+    }
+  },
+
+  fetchSharedRecentPhotos: async () => {
+    try {
+      const { sharedBubbles } = get();
+      const sharedBubbleIds = sharedBubbles.map(b => b.id);
+
+      if (sharedBubbleIds.length === 0) {
+        set({ sharedRecentPhotos: [] });
+        return;
+      }
+
+      const photos = await photoService.fetchRecentPhotos(sharedBubbleIds, 10);
+      set({ sharedRecentPhotos: photos });
+    } catch (error) {
+      console.error('Error fetching shared recent photos:', error);
     }
   },
 

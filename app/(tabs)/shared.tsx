@@ -5,7 +5,7 @@ import {
   StyleSheet,
   ScrollView,
   RefreshControl,
-  TouchableOpacity,
+  Image,
   ActivityIndicator,
 } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -13,8 +13,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 
 import { useBubbleStore } from '../../src/stores/bubbleStore';
-import { Colors, Typography, Spacing, BorderRadius } from '../../src/utils/theme';
+import { Colors, Typography, Spacing } from '../../src/utils/theme';
 import BubbleCard from '../../src/components/BubbleCard';
+import RecentPhotoCard from '../../src/components/RecentPhotoCard';
+import TypewriterText from '../../src/components/TypewriterText';
 
 export default function SharedBubblesScreen() {
   const router = useRouter();
@@ -23,16 +25,25 @@ export default function SharedBubblesScreen() {
   const {
     sharedBubbles,
     isLoadingSharedBubbles,
+    sharedRecentPhotos,
     fetchSharedBubbles,
+    fetchSharedRecentPhotos,
   } = useBubbleStore();
 
   useEffect(() => {
     fetchSharedBubbles();
   }, []);
 
+  useEffect(() => {
+    if (sharedBubbles.length > 0) {
+      fetchSharedRecentPhotos();
+    }
+  }, [sharedBubbles]);
+
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
     await fetchSharedBubbles();
+    await fetchSharedRecentPhotos();
     setRefreshing(false);
   }, []);
 
@@ -50,13 +61,9 @@ export default function SharedBubblesScreen() {
     );
   }
 
-  return (
-    <SafeAreaView style={styles.container} edges={['top']}>
-      <View style={styles.header}>
-        <Text style={styles.title}>Bulles partagées</Text>
-      </View>
-
-      {sharedBubbles.length === 0 ? (
+  if (sharedBubbles.length === 0) {
+    return (
+      <SafeAreaView style={styles.container}>
         <View style={styles.emptyContainer}>
           <Ionicons
             name="people-outline"
@@ -68,20 +75,45 @@ export default function SharedBubblesScreen() {
             Rejoignez des bulles via un lien de partage pour les voir apparaître ici
           </Text>
         </View>
-      ) : (
-        <ScrollView
-          style={styles.scrollView}
-          contentContainerStyle={styles.scrollContent}
-          refreshControl={
-            <RefreshControl
-              refreshing={refreshing}
-              onRefresh={onRefresh}
-              tintColor={Colors.accent}
-            />
-          }
-          showsVerticalScrollIndicator={false}
-        >
-          <View style={styles.bubblesGrid}>
+      </SafeAreaView>
+    );
+  }
+
+  return (
+    <SafeAreaView style={styles.container} edges={['top']}>
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={styles.scrollContent}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor={Colors.accent}
+          />
+        }
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Header with logo and typewriter */}
+        <View style={styles.header}>
+          <Image
+            source={require('../../assets/images/logopng.png')}
+            style={styles.logo}
+            resizeMode="contain"
+          />
+          <TypewriterText words={['Souvenirs', 'Moments', 'Partages', 'Émotions']} />
+        </View>
+
+        {/* Shared Bubbles Section */}
+        <View style={styles.section}>
+          <Text style={[styles.sectionTitle, { paddingHorizontal: Spacing.lg }]}>
+            Bulles partagées
+          </Text>
+
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.bubblesContainer}
+          >
             {sharedBubbles.map((bubble) => (
               <BubbleCard
                 key={bubble.id}
@@ -89,9 +121,31 @@ export default function SharedBubblesScreen() {
                 onPress={() => handleBubblePress(bubble.id)}
               />
             ))}
+          </ScrollView>
+        </View>
+
+        {/* Recent Shared Photos Section */}
+        {sharedRecentPhotos.length > 0 && (
+          <View style={styles.section}>
+            <Text style={[styles.sectionTitle, { paddingHorizontal: Spacing.lg }]}>
+              Derniers partages
+            </Text>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.photosContainer}
+            >
+              {sharedRecentPhotos.map((photo) => (
+                <RecentPhotoCard
+                  key={photo.id}
+                  photo={photo}
+                  onPress={() => router.push(`/photo/${photo.id}`)}
+                />
+              ))}
+            </ScrollView>
           </View>
-        </ScrollView>
-      )}
+        )}
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -100,14 +154,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.background,
-  },
-  header: {
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.lg,
-  },
-  title: {
-    ...Typography.largeTitle,
-    color: Colors.textPrimary,
   },
   scrollView: {
     flex: 1,
@@ -137,8 +183,33 @@ const styles = StyleSheet.create({
     color: Colors.textSecondary,
     textAlign: 'center',
   },
-  bubblesGrid: {
+  header: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    paddingHorizontal: Spacing.lg,
+    paddingTop: Spacing.md,
+    paddingBottom: Spacing.lg,
+    gap: Spacing.md,
+  },
+  logo: {
+    width: 70,
+    height: 70,
+  },
+  section: {
+    marginBottom: Spacing.xl,
+  },
+  sectionTitle: {
+    ...Typography.title2,
+    color: Colors.textPrimary,
+    marginBottom: Spacing.md,
+  },
+  bubblesContainer: {
     paddingHorizontal: Spacing.lg,
     gap: Spacing.lg,
+  },
+  photosContainer: {
+    paddingHorizontal: Spacing.lg,
+    paddingTop: Spacing.md,
+    gap: Spacing.md,
   },
 });
