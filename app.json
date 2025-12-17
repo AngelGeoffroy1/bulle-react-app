@@ -1,0 +1,66 @@
+{
+  "expo": {
+    "name": "Bulle!",
+    "slug": "bulle-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/logopng.png",
+    "scheme": "bulle",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/images/logopng.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.bulle.app",
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "Bulle! a besoin d'accéder à vos photos pour les partager dans vos bulles.",
+        "NSCameraUsageDescription": "Bulle! a besoin d'accéder à votre caméra pour prendre des photos."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/logopng.png",
+        "backgroundColor": "#279af1"
+      },
+      "package": "com.bulle.app",
+      "edgeToEdgeEnabled": true,
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "bulle",
+              "host": "join",
+              "pathPrefix": "/"
+            }
+          ],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ]
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "static",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Bulle! a besoin d'accéder à vos photos pour les partager dans vos bulles."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
