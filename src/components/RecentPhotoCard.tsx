@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import {
   View,
   Text,
@@ -7,6 +7,8 @@ import {
   Image,
   ActivityIndicator,
 } from 'react-native';
+import { formatDistanceToNow } from 'date-fns';
+import { fr } from 'date-fns/locale';
 
 import { Photo } from '../types';
 import { photoService } from '../services/photoService';
@@ -24,33 +26,46 @@ export default function RecentPhotoCard({ photo, onPress }: RecentPhotoCardProps
     ? photoService.getThumbnailUrl(photo.thumbnailPath)
     : photoService.getPhotoUrl(photo.storagePath);
 
+  const relativeTime = formatDistanceToNow(photo.createdAt, {
+    addSuffix: false,
+    locale: fr,
+  });
+
   return (
     <TouchableOpacity style={styles.container} onPress={onPress} activeOpacity={0.8}>
-      <Image
-        source={{ uri: thumbnailUrl }}
-        style={styles.image}
-        resizeMode="cover"
-        onLoadStart={() => setIsLoading(true)}
-        onLoadEnd={() => setIsLoading(false)}
-      />
-      {isLoading && (
-        <View style={styles.loadingOverlay}>
-          <ActivityIndicator size="small" color={Colors.accent} />
-        </View>
-      )}
-      {photo.uploadedByName && (
-        <View style={styles.authorBadge}>
-          <Text style={styles.authorText}>{photo.uploadedByName}</Text>
-        </View>
-      )}
+      <View style={styles.imageContainer}>
+        <Image
+          source={{ uri: thumbnailUrl }}
+          style={styles.image}
+          resizeMode="cover"
+          onLoadStart={() => setIsLoading(true)}
+          onLoadEnd={() => setIsLoading(false)}
+        />
+        {isLoading && (
+          <View style={styles.loadingOverlay}>
+            <ActivityIndicator size="small" color={Colors.accent} />
+          </View>
+        )}
+      </View>
+      <View style={styles.infoContainer}>
+        {photo.uploadedByName && (
+          <Text style={styles.authorText} numberOfLines={1}>
+            {photo.uploadedByName}
+          </Text>
+        )}
+        <Text style={styles.timeText}>{relativeTime}</Text>
+      </View>
     </TouchableOpacity>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    width: 120,
-    height: 160,
+    width: 140,
+  },
+  imageContainer: {
+    width: 140,
+    height: 140,
     borderRadius: BorderRadius.md,
     overflow: 'hidden',
     backgroundColor: Colors.cardBackground,
@@ -65,17 +80,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: Colors.cardBackground,
   },
-  authorBadge: {
-    position: 'absolute',
-    top: Spacing.sm,
-    left: Spacing.sm,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: 2,
-    borderRadius: BorderRadius.sm,
+  infoContainer: {
+    paddingTop: Spacing.sm,
   },
   authorText: {
-    ...Typography.caption2,
-    color: Colors.white,
+    ...Typography.footnote,
+    color: Colors.textPrimary,
+    fontWeight: '500',
+  },
+  timeText: {
+    ...Typography.caption,
+    color: Colors.textTertiary,
+    opacity: 0.7,
   },
 });
