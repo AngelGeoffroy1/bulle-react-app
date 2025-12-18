@@ -4,6 +4,12 @@ import { storageService } from './storageService';
 import { Bubble, BubbleRow, BubbleMemberRow, mapBubbleRow } from '../types';
 import uuid from 'react-native-uuid';
 
+interface BubbleUpdateData {
+  name: string;
+  description: string | null;
+  cover_photo_path?: string | null;
+}
+
 class BubbleService {
   private static instance: BubbleService;
 
@@ -130,7 +136,7 @@ class BubbleService {
       throw new Error('Vous devez être connecté');
     }
 
-    let updateData: any = { name, description };
+    const updateData: BubbleUpdateData = { name, description };
 
     if (updateCover) {
       if (coverImageUri) {

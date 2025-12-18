@@ -12,19 +12,18 @@ import {
   FlatList,
   KeyboardAvoidingView,
   Platform,
-  ScrollView,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { formatDistanceToNow } from 'date-fns';
 import { fr } from 'date-fns/locale';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { Photo, Comment, Reaction, REACTION_EMOJIS } from '../../src/types';
 import { photoService } from '../../src/services/photoService';
 import { reactionService } from '../../src/services/reactionService';
 import { commentService } from '../../src/services/commentService';
+import { useAuthStore } from '../../src/stores/authStore';
 import { Colors, Typography, Spacing, BorderRadius } from '../../src/utils/theme';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
@@ -32,6 +31,7 @@ const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 export default function PhotoDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const user = useAuthStore(state => state.user);
 
   const [photo, setPhoto] = useState<Photo | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -41,15 +41,15 @@ export default function PhotoDetailScreen() {
   const [reactions, setReactions] = useState<Reaction[]>([]);
   const [comments, setComments] = useState<Comment[]>([]);
   const [newComment, setNewComment] = useState('');
-  const [userName, setUserName] = useState('');
   const [isLoadingComments, setIsLoadingComments] = useState(true);
+
+  const userName = user?.firstName || '';
 
   useEffect(() => {
     if (id) {
       loadPhoto();
       loadReactions();
       loadComments();
-      loadUserName();
     }
   }, [id]);
 
@@ -82,15 +82,6 @@ export default function PhotoDetailScreen() {
       console.error('Error loading comments:', error);
     } finally {
       setIsLoadingComments(false);
-    }
-  };
-
-  const loadUserName = async () => {
-    try {
-      const name = await AsyncStorage.getItem('com.bulle.userName');
-      if (name) setUserName(name);
-    } catch (error) {
-      console.error('Error loading user name:', error);
     }
   };
 

@@ -69,8 +69,8 @@ class AuthService {
 
       const userId = authData.user.id;
 
-      // Wait for trigger to execute
-      await new Promise(resolve => setTimeout(resolve, 500));
+      // Wait for the database trigger to create the user record
+      await this.waitForUserRecord(userId);
 
       // Update user with firstName and lastName
       await supabase
@@ -143,6 +143,24 @@ class AuthService {
   async getCurrentUserId(): Promise<string | null> {
     const { data: { session } } = await supabase.auth.getSession();
     return session?.user?.id || null;
+  }
+
+  private async waitForUserRecord(userId: string, maxAttempts = 10, delayMs = 200): Promise<void> {
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+      const { data } = await supabase
+        .from('users')
+        .select('id')
+        .eq('id', userId)
+        .single();
+
+      if (data) {
+        return;
+      }
+
+      await new Promise(resolve => setTimeout(resolve, delayMs));
+    }
+
+    throw { type: 'unknown', message: 'Erreur lors de la création du compte. Veuillez réessayer.' };
   }
 
   private async fetchUser(userId: string): Promise<User> {

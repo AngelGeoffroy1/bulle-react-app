@@ -6,7 +6,6 @@ import {
   TouchableOpacity,
   Image,
   Share,
-  ActivityIndicator,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { formatDistanceToNow } from 'date-fns';
@@ -24,7 +23,6 @@ interface BubbleCardProps {
 export default function BubbleCard({ bubble, onPress }: BubbleCardProps) {
   const [photoCount, setPhotoCount] = useState(0);
   const [memberCount, setMemberCount] = useState(1);
-  const [isLoadingCover, setIsLoadingCover] = useState(false);
 
   useEffect(() => {
     loadCounts();

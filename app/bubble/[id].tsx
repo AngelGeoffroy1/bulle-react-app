@@ -3,7 +3,6 @@ import {
   View,
   Text,
   StyleSheet,
-  ScrollView,
   RefreshControl,
   TouchableOpacity,
   Image,
@@ -153,14 +152,9 @@ export default function BubbleDetailScreen() {
                 </TouchableOpacity>
                 <View style={styles.headerRight}>
                   {isCreator && (
-                    <>
-                      <TouchableOpacity style={styles.headerButton} onPress={handleEdit}>
-                        <Ionicons name="pencil" size={20} color={Colors.white} />
-                      </TouchableOpacity>
-                      <TouchableOpacity style={styles.headerButton}>
-                        <Ionicons name="ellipsis-horizontal" size={20} color={Colors.white} />
-                      </TouchableOpacity>
-                    </>
+                    <TouchableOpacity style={styles.headerButton} onPress={handleEdit}>
+                      <Ionicons name="pencil" size={20} color={Colors.white} />
+                    </TouchableOpacity>
                   )}
                 </View>
               </SafeAreaView>
